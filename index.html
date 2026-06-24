@@ -1,0 +1,245 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LAPO RequestDesk</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/lucide-static@0.344.0/font/lucide.min.css" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+  <script>document.documentElement.classList.add('dept-select-open');</script>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="logo">
+      <img class="logo-icon" src="assets/logo.png" alt="LAPO logo"/>
+      <span class="logo-name"><em>RequestDesk</em></span>
+    </div>
+    <div class="topbar-divider"></div>
+    <span class="topbar-tag">Interdepartmental Requests</span>
+  </div>
+  <div class="topbar-right">
+    <div class="topbar-stat">
+      <div class="dot" style="background:#f87171"></div>
+      <span><strong id="top-open">0</strong> open</span>
+    </div>
+    <div class="topbar-stat">
+      <div class="dot" style="background:var(--gold)"></div>
+      <span><strong id="top-progress">0</strong> in progress</span>
+    </div>
+    <div class="topbar-dept" id="top-dept">
+      <i class="icon icon-briefcase"></i>
+      <span id="top-dept-name">All Departments</span>
+    </div>
+    <button class="notify-btn" id="notify-btn" onclick="enableNotifications()" title="Enable notifications">
+      <i class="icon icon-bell"></i>
+      <span id="notify-label">Enable Alerts</span>
+    </button>
+    <button class="new-req-btn" onclick="openDrawer()">
+      <i class="icon icon-plus"></i>
+      New Request
+    </button>
+  </div>
+</header>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section-label">View</div>
+    <div class="nav-item active" onclick="setStatusView('all',this)">
+      <div class="nav-icon"><i class="icon icon-list"></i></div>
+      <span class="nav-label">All Requests</span>
+      <span class="nav-count" id="nav-all">0</span>
+    </div>
+    <div class="nav-item" onclick="setStatusView('sent',this)">
+      <div class="nav-icon"><i class="icon icon-send"></i></div>
+      <span class="nav-label">Sent</span>
+      <span class="nav-count" id="nav-sent">0</span>
+    </div>
+    <div class="nav-item" onclick="setStatusView('open',this)">
+      <div class="nav-icon"><i class="icon icon-circle"></i></div>
+      <span class="nav-label">Open</span>
+      <span class="nav-count urgent" id="nav-open">0</span>
+    </div>
+    <div class="nav-item" onclick="setStatusView('in-progress',this)">
+      <div class="nav-icon"><i class="icon icon-loader"></i></div>
+      <span class="nav-label">In Progress</span>
+      <span class="nav-count" id="nav-progress">0</span>
+    </div>
+    <div class="nav-item" onclick="setStatusView('done',this)">
+      <div class="nav-icon"><i class="icon icon-check-circle"></i></div>
+      <span class="nav-label">Resolved</span>
+      <span class="nav-count" id="nav-done">0</span>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-divider"></div>
+    <div class="nav-item" onclick="showDepartmentSelector()">
+      <div class="nav-icon"><i class="icon icon-rotate-cw"></i></div>
+      <span class="nav-label">Switch Department</span>
+    </div>
+    <div class="sidebar-summary">
+      <div class="summary-row">
+        <span class="summary-label">Total requests</span>
+        <span class="summary-val gold" id="sum-total">0</span>
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-row">
+        <span class="summary-label">Overdue</span>
+        <span class="summary-val red" id="sum-overdue">0</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Resolved today</span>
+        <span class="summary-val" id="sum-resolved">0</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="page-header">
+      <div class="page-title-group">
+        <div class="page-eyebrow">Request Board</div>
+        <div class="page-title" id="page-title">All Requests</div>
+        <div class="page-sub" id="page-sub">Track every interdepartmental request across LAPO</div>
+      </div>
+      <div class="header-controls">
+        <div class="search-wrap">
+          <i class="icon icon-search"></i>
+          <input class="search-input" type="text" placeholder="Search requests..." id="search-input" oninput="render()"/>
+        </div>
+        <div class="custom-dropdown sort-select" id="sort-select" data-value="newest">
+          <button type="button" class="custom-dropdown-trigger" onclick="toggleDropdown('sort-select')">
+            <span class="custom-dropdown-selected">Newest first</span>
+            <i class="icon icon-chevron-down"></i>
+          </button>
+          <div class="custom-dropdown-options">
+            <div class="custom-dropdown-option active" data-value="newest" onclick="selectDropdownOption('sort-select', this)">Newest first</div>
+            <div class="custom-dropdown-option" data-value="oldest" onclick="selectDropdownOption('sort-select', this)">Oldest first</div>
+            <div class="custom-dropdown-option" data-value="priority" onclick="selectDropdownOption('sort-select', this)">By priority</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-tabs">
+      <button class="tab-btn active" onclick="setStatusView('all',null,this)">All <span class="tab-count" id="tab-all">0</span></button>
+      <button class="tab-btn" onclick="setStatusView('open',null,this)">Open <span class="tab-count" id="tab-open">0</span></button>
+      <button class="tab-btn" onclick="setStatusView('in-progress',null,this)">In Progress <span class="tab-count" id="tab-prog">0</span></button>
+      <button class="tab-btn" onclick="setStatusView('done',null,this)">Resolved <span class="tab-count" id="tab-done">0</span></button>
+    </div>
+
+    <div class="board" id="board"></div>
+  </main>
+</div>
+
+<!-- NEW REQUEST DRAWER -->
+<div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawerIfBg(event)">
+  <div class="drawer" id="drawer">
+    <div class="drawer-header">
+      <div class="drawer-title">New Request</div>
+      <button class="modal-close" onclick="closeDrawer()">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <div class="form-field">
+        <label class="form-label">Request title</label>
+        <input class="form-input" id="f-title" type="text" placeholder="e.g. Fix network port in Finance office"/>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" id="f-desc" placeholder="Describe the request in detail..."></textarea>
+      </div>
+      <div class="form-row-2">
+        <div class="form-field">
+          <label class="form-label">From department</label>
+          <div class="custom-dropdown form-select" id="f-from" data-value="">
+            <button type="button" class="custom-dropdown-trigger" onclick="toggleDropdown('f-from')">
+              <span class="custom-dropdown-selected">Select department</span>
+              <i class="icon icon-chevron-down"></i>
+            </button>
+            <div class="custom-dropdown-options"></div>
+          </div>
+        </div>
+        <div class="form-field">
+          <label class="form-label">To department</label>
+          <div class="custom-dropdown form-select" id="f-to" data-value="">
+            <button type="button" class="custom-dropdown-trigger" onclick="toggleDropdown('f-to')">
+              <span class="custom-dropdown-selected">Select department</span>
+              <i class="icon icon-chevron-down"></i>
+            </button>
+            <div class="custom-dropdown-options"></div>
+          </div>
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Submitted by</label>
+        <input class="form-input" id="f-author" type="text" placeholder="Your full name"/>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Priority</label>
+        <div class="priority-grid">
+          <div class="p-opt sel-high" id="p-high" onclick="selectP('High')">
+            <span class="p-opt-icon">&bull;</span> High
+          </div>
+          <div class="p-opt" id="p-medium" onclick="selectP('Medium')">
+            <span class="p-opt-icon">&bull;</span> Medium
+          </div>
+          <div class="p-opt" id="p-low" onclick="selectP('Low')">
+            <span class="p-opt-icon">&bull;</span> Low
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="drawer-footer">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeDrawer()">Cancel</button>
+      <button class="btn btn-primary" style="flex:2" onclick="submitRequest()">
+        <i class="icon icon-send"></i>
+        Submit Request
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="modal-overlay" onclick="closeModalBg(event)">
+  <div class="modal" id="modal">
+    <div class="modal-topbar">
+      <span class="modal-id" id="m-id"></span>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-title" id="m-title"></div>
+      <div class="modal-pills" id="m-pills"></div>
+      <div class="modal-desc" id="m-desc"></div>
+      <div class="modal-grid" id="m-grid"></div>
+    </div>
+    <div class="modal-footer" id="m-footer"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-stack" id="toasts"></div>
+
+<!-- PUSH BANNER -->
+<div id="push-banner" class="push-banner" aria-live="polite"></div>
+
+<!-- DEPARTMENT SELECTOR -->
+<div id="dept-selector-overlay" class="dept-selector-overlay" role="dialog" aria-modal="true" aria-labelledby="dept-selector-title" onclick="handleSelectorBackdrop(event)">
+  <div class="dept-selector" role="document">
+    <h2 id="dept-selector-title">Select Your Department</h2>
+    <p class="subtitle">Choose your department to see requests that concern you</p>
+    <div class="dept-grid" id="dept-grid">
+      <!-- populated by JS -->
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
