@@ -114,10 +114,10 @@ function render(){
   document.getElementById('tab-open').textContent = open.length;
   document.getElementById('tab-prog').textContent = prog.length;
   document.getElementById('tab-done').textContent = done.length;
-  document.getElementById('nav-all').textContent = allR.length;
-  document.getElementById('nav-open').textContent = allR.filter(r=>r.status==='open').length;
-  document.getElementById('nav-progress').textContent = allR.filter(r=>r.status==='in-progress').length;
-  document.getElementById('nav-done').textContent = allR.filter(r=>r.status==='done').length;
+  const navAllEl = document.getElementById('nav-all'); if(navAllEl) navAllEl.textContent = allR.length;
+  const navOpenEl = document.getElementById('nav-open'); if(navOpenEl) navOpenEl.textContent = allR.filter(r=>r.status==='open').length;
+  const navProgEl = document.getElementById('nav-progress'); if(navProgEl) navProgEl.textContent = allR.filter(r=>r.status==='in-progress').length;
+  const navDoneEl = document.getElementById('nav-done'); if(navDoneEl) navDoneEl.textContent = allR.filter(r=>r.status==='done').length;
   document.getElementById('top-open').textContent = allR.filter(r=>r.status==='open').length;
   document.getElementById('top-progress').textContent = allR.filter(r=>r.status==='in-progress').length;
   document.getElementById('sum-total').textContent = allR.length;
