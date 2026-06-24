@@ -188,11 +188,36 @@ function renderColumn(label, items, cls, icon, status){
   </div>`;
 }
 
+// Return HTML for card action buttons. If the current viewer is the sending
+// department (selectedDepartment === r.from) they should not be able to start
+// or mark their own request; only the Delete button is shown.
+function cardActionsHTML(r){
+  if(selectedDepartment && selectedDepartment === r.from){
+    return `<button class="action-btn danger" onclick="deleteReq(${r.id})">
+      <i class="icon icon-trash"></i>
+    </button>`;
+  }
+  let html = '';
+  if(r.status==='open') html += `<button class="action-btn primary" onclick="moveStatus(${r.id},'in-progress')">
+        <i class="icon icon-play"></i>
+        Start
+      </button>`;
+  if(r.status==='in-progress') html += `<button class="action-btn done-btn" onclick="moveStatus(${r.id},'done')">
+        <i class="icon icon-check"></i>
+        Mark resolved
+      </button>`;
+  if(r.status==='done') html += `<button class="action-btn" onclick="moveStatus(${r.id},'open')" style="color:var(--muted)">Reopen</button>`;
+  html += `<button class="action-btn danger" onclick="deleteReq(${r.id})">
+        <i class="icon icon-trash"></i>
+      </button>`;
+  return html;
+}
+
 function renderCard(r,index=0){
   const cfg = deptCfg(r.to);
   const fromCfg = deptCfg(r.from);
   const pClass = r.priority==='High'?'high':r.priority==='Medium'?'medium':'low';
-  return`<div class="req-card ${r.status} priority-${pClass.toLowerCase()} card-anim" data-request-id="${r.id}" style="--card-index:${index}" onclick="openModal(${r.id})">
+  return `<div class="req-card ${r.status} priority-${pClass.toLowerCase()} card-anim" data-request-id="${r.id}" style="--card-index:${index}" onclick="openModal(${r.id})">
     <div class="card-top">
       <span class="card-id">REQ-${String(r.id).padStart(3,'0')}</span>
       <span class="priority-pill ${pClass}"><span class="priority-dot"></span>${r.priority}</span>
@@ -212,18 +237,7 @@ function renderCard(r,index=0){
       <span class="card-time">${timeAgo(r.created)}</span>
     </div>
     <div class="card-actions" onclick="event.stopPropagation()">
-      ${r.status==='open'?`<button class="action-btn primary" onclick="moveStatus(${r.id},'in-progress')">
-        <i class="icon icon-play"></i>
-        Start
-      </button>`:''}
-      ${r.status==='in-progress'?`<button class="action-btn done-btn" onclick="moveStatus(${r.id},'done')">
-        <i class="icon icon-check"></i>
-        Mark resolved
-      </button>`:''}
-      ${r.status==='done'?`<button class="action-btn" onclick="moveStatus(${r.id},'open')" style="color:var(--muted)">Reopen</button>`:''}
-      <button class="action-btn danger" onclick="deleteReq(${r.id})">
-        <i class="icon icon-trash"></i>
-      </button>
+      ${cardActionsHTML(r)}
     </div>
   </div>`;
 }
@@ -282,10 +296,14 @@ function openModal(id){
     <div class="modal-field"><div class="modal-field-label">From</div><div class="modal-field-val">${r.from}</div></div>
     <div class="modal-field"><div class="modal-field-label">To</div><div class="modal-field-val">${r.to}</div></div>`;
 
+  // If the viewer is the sending department, they should not be able to
+  // start/mark/reopen their own request from the modal — only Delete.
   let footerHTML = `<button class="btn btn-danger" onclick="deleteReq(${r.id})">Delete</button><div style="flex:1"></div>`;
-  if(r.status==='open') footerHTML+=`<button class="btn btn-amber" onclick="moveStatus(${r.id},'in-progress');closeModal()">Start Request</button>`;
-  if(r.status==='in-progress') footerHTML+=`<button class="btn btn-primary" onclick="moveStatus(${r.id},'done');closeModal()">Mark Resolved</button>`;
-  if(r.status==='done') footerHTML+=`<button class="btn btn-ghost" onclick="moveStatus(${r.id},'open');closeModal()">Reopen</button>`;
+  if(!(selectedDepartment && selectedDepartment === r.from)){
+    if(r.status==='open') footerHTML+=`<button class="btn btn-amber" onclick="moveStatus(${r.id},'in-progress');closeModal()">Start Request</button>`;
+    if(r.status==='in-progress') footerHTML+=`<button class="btn btn-primary" onclick="moveStatus(${r.id},'done');closeModal()">Mark Resolved</button>`;
+    if(r.status==='done') footerHTML+=`<button class="btn btn-ghost" onclick="moveStatus(${r.id},'open');closeModal()">Reopen</button>`;
+  }
   document.getElementById('m-footer').innerHTML = footerHTML;
 
   document.getElementById('modal-overlay').classList.add('open');
