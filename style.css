@@ -48,7 +48,9 @@ html{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--ink
 .topbar-left{display:flex;align-items:center;gap:14px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none}
 .logo-icon{
-  width:60px;height:60px;border-radius:9px;
+  /* Use an intrinsic-width layout so the logo keeps its aspect ratio
+     and doesn't appear squeezed. Limit the height so it scales down. */
+  height:40px; width:auto; max-width:60px; border-radius:9px;
   display:block;object-fit:contain;
 }
 .logo-name{font-size:15px;font-weight:700;color:#fff;letter-spacing:-.3px}
