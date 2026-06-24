@@ -89,6 +89,16 @@ html{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--ink
   transition:transform .22s var(--ease-spring),box-shadow .22s var(--ease-out),background .18s var(--ease-out);
   white-space:nowrap;
 }
+/* Topbar department indicator */
+.topbar-dept{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:#fff;
+  font-weight:600;
+  font-size:13px;
+}
+.topbar-dept .icon{color:inherit}
 .new-req-btn:hover{background:#e09500;transform:translateY(-2px) scale(1.02);box-shadow:0 8px 22px rgba(244,163,0,.35)}
 .new-req-btn:active{transform:translateY(0) scale(.98)}
 
